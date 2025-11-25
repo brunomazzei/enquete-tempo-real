@@ -1,0 +1,30 @@
+// Schema do Prisma para definir a estrutura do banco de dados
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Configuração do banco de dados SQLite
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// Modelo de Enquete (Poll)
+model Enquete {
+  id        String   @id @default(uuid())
+  pergunta  String   // Pergunta da enquete
+  criadaEm  DateTime @default(now()) // Data de criação
+  opcoes    Opcao[]  // Relacionamento: uma enquete tem várias opções
+}
+
+// Modelo de Opção de Resposta
+model Opcao {
+  id        String   @id @default(uuid())
+  texto     String   // Texto da opção (ex: "Sim", "Não", "Talvez")
+  votos     Int      @default(0) // Contador de votos
+  idEnquete String   // ID da enquete que esta opção pertence
+  enquete   Enquete  @relation(fields: [idEnquete], references: [id], onDelete: Cascade)
+  
+  @@index([idEnquete]) // Índice para melhorar performance nas consultas
+}
+
